@@ -1,0 +1,19 @@
+package com.samratvsn.sankalpa.data.local
+
+import androidx.room.Database
+import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import com.samratvsn.sankalpa.data.local.card.CardConverters
+import com.samratvsn.sankalpa.data.local.card.CardDao
+import com.samratvsn.sankalpa.data.local.card.CardEntity
+
+/** Non-secret card store: sankalpa.db. Never opens vault_items or sankalpa_vault.db. */
+@Database(entities = [CardEntity::class], version = 1, exportSchema = true)
+@TypeConverters(CardConverters::class)
+abstract class SankalpaDatabase : RoomDatabase() {
+    abstract fun cardDao(): CardDao
+
+    companion object {
+        const val NAME = "sankalpa.db"
+    }
+}

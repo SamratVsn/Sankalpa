@@ -1,3 +1,76 @@
 <resources>
     <string name="app_name">Sankalpa</string>
+
+    <string name="tab_now">Now</string>
+    <string name="tab_cards">Cards</string>
+    <string name="tab_progress">Progress</string>
+    <string name="tab_settings">Settings</string>
+
+    <string name="now_subtitle">What matters today</string>
+    <string name="capture_placeholder">What is your intention right now…</string>
+    <string name="save_intention">Save intention</string>
+    <string name="now_empty">Nothing here yet. Begin with one line.</string>
+    <string name="card_deleted">Card deleted</string>
+    <string name="undo">Undo</string>
+
+    <string name="cards_title">Cards</string>
+    <string name="add_new">Add New</string>
+    <string name="cards_empty">No cards here yet. Tap Add New to begin.</string>
+    <string name="add_card_title">New card</string>
+    <string name="field_title">Title</string>
+    <string name="field_body">Details</string>
+    <string name="field_people">People met (comma separated)</string>
+    <string name="field_due_date">Due date (YYYY-MM-DD)</string>
+    <string name="bucket_label">Bucket</string>
+    <string name="save_card">Save card</string>
+
+    <string name="progress_title">Progress Report</string>
+    <string name="share_report">Share Report</string>
+    <string name="share_progress_card">Share Progress Card</string>
+    <string name="completion_rate">Completion rate</string>
+    <string name="committed_completed">%1$d of %2$d committed completed</string>
+    <string name="completed_last_7_days">Completed in the last 7 days: %1$d</string>
+    <string name="bucket_breakdown">Bucket breakdown</string>
+    <string name="trend">Momentum</string>
+    <string name="trend_positive">You completed %1$d cards in the last 7 days. Keep going.</string>
+    <string name="trend_neutral">Small steps count. Complete a task to start your trend.</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="section_account_sync">Account &amp; Sync</string>
+    <string name="sync_local_only">Local storage only</string>
+    <string name="sync_disabled">Sync disabled in Beta</string>
+    <string name="section_preferences">Preferences</string>
+    <string name="theme_label">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="section_security">Security</string>
+    <string name="section_about">About</string>
+    <string name="about_version">Version 1.0.0-beta</string>
+
+    <string name="vault_label">Vault</string>
+    <string name="vault_title">Vault</string>
+    <string name="vault_lock">Lock</string>
+    <string name="vault_setup_title">Create vault passphrase</string>
+    <string name="vault_setup_warning">There is no recovery. If you forget this passphrase, vault items cannot be decrypted.</string>
+    <string name="vault_passphrase">Passphrase</string>
+    <string name="vault_confirm">Confirm passphrase</string>
+    <string name="vault_create">Create vault</string>
+    <string name="vault_unlock">Unlock</string>
+    <string name="vault_locked_title">Vault is locked</string>
+    <string name="vault_locked_subtitle">Enter your passphrase to decrypt items on this device.</string>
+    <string name="vault_empty">Nothing stored. This space stays on this device.</string>
+    <string name="vault_add_title">Title</string>
+    <string name="vault_add_body">Private note</string>
+    <string name="vault_add">Add item</string>
+    <string name="vault_delete">Delete item</string>
+    <string name="vault_err_short">Passphrase must be at least 8 characters.</string>
+    <string name="vault_err_mismatch">Passphrases do not match.</string>
+    <string name="vault_err_wrong">Could not unlock.</string>
+    <string name="vault_err_empty">Title and note are required.</string>
+    <string name="vault_err_generic">Something went wrong. Try again.</string>
+
+    <string name="share_failed">Could not create the image.</string>
+    <string name="share">Share</string>
+    <string name="close">Close</string>
 </resources>

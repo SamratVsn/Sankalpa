@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Only generated share-card PNGs are exposed through FileProvider. -->
+    <cache-path
+        name="share_cards"
+        path="share_cards/" />
+</paths>

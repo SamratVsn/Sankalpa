@@ -13,3 +13,9 @@
 .externalNativeBuild
 .cxx
 local.properties
+/DATA_AND_SECURITY.md
+/ARCHITECTURE.md
+/INSTRUCTIONS.md
+/LEARNING_LOG.md
+/DESIGNS.md
+/.idea/
