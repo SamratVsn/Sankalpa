@@ -1,5 +1,6 @@
 package com.samratvsn.sankalpa.data.local.card
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -32,4 +33,6 @@ data class CardEntity(
     val syncStatus: String,
     val isDeleted: Boolean,
     val syncedAt: Long?,
+    @ColumnInfo(defaultValue = "MEDIUM")
+    val priority: String = "MEDIUM",
 )

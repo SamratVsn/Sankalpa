@@ -8,6 +8,9 @@ enum class CardSource { MANUAL, IMPORTED, AI, MCP }
 
 enum class SyncStatus { PENDING, SYNCED, PENDING_DELETE }
 
+/** Priority applies to TASK (Todo) items only; Cards ignore it. */
+enum class TodoPriority { LOW, MEDIUM, HIGH }
+
 data class Card(
     val id: String,
     val title: String?,
@@ -24,8 +27,10 @@ data class Card(
     val source: CardSource,
     val syncStatus: SyncStatus,
     val isDeleted: Boolean,
+    val priority: TodoPriority = TodoPriority.MEDIUM,
 ) {
     val year: Int get() = yearOf(createdAt)
+    val isTodo: Boolean get() = kind == CardKind.TASK
 }
 
 /** Domains accepted as "committed" work in the Progress report. EVENTS/YEARLY are reference cards. */

@@ -21,4 +21,5 @@ data class CardDto(
     @SerialName("updated_at") val updatedAt: String,
     val source: String = "MANUAL",
     @SerialName("is_deleted") val isDeleted: Boolean = false,
+    val priority: String = "MEDIUM",
 )

@@ -34,6 +34,14 @@ interface CardDao {
     )
     suspend fun setCompleted(id: String, completed: Boolean, completedAt: Long?, now: Long)
 
+    /** Flips completion atomically from the current row value to avoid stale-snapshot races. */
+    @Query(
+        "UPDATE cards SET isCompleted = CASE WHEN isCompleted = 1 THEN 0 ELSE 1 END, " +
+            "completedAt = CASE WHEN isCompleted = 1 THEN NULL ELSE :now END, " +
+            "updatedAt = :now, syncStatus = 'PENDING' WHERE id = :id",
+    )
+    suspend fun toggleCompleted(id: String, now: Long)
+
     @Query(
         "UPDATE cards SET isDeleted = 1, updatedAt = :now, " +
             "syncStatus = CASE WHEN :markPending THEN 'PENDING_DELETE' ELSE syncStatus END WHERE id = :id",

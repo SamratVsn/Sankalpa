@@ -5,7 +5,9 @@ import com.samratvsn.sankalpa.domain.model.CardKind
 import com.samratvsn.sankalpa.domain.model.CardSource
 import com.samratvsn.sankalpa.domain.model.IntentionBucket
 import com.samratvsn.sankalpa.domain.model.SyncStatus
+import com.samratvsn.sankalpa.domain.model.TodoPriority
 import java.time.Instant
+import java.time.OffsetDateTime
 
 fun CardDto.toDomain(): Card = Card(
     id = id,
@@ -14,15 +16,16 @@ fun CardDto.toDomain(): Card = Card(
     kind = CardKind.entries.firstOrNull { it.name == kind } ?: CardKind.INTENTION,
     bucket = IntentionBucket.entries.firstOrNull { it.name == bucket } ?: IntentionBucket.DO,
     isCompleted = isCompleted,
-    completedAt = completedAt?.let { Instant.parse(it).toEpochMilli() },
+    completedAt = completedAt?.toEpochMillis(),
     peopleMet = peopleMet,
     tags = tags,
-    dueAt = dueAt?.let { Instant.parse(it).toEpochMilli() },
-    createdAt = Instant.parse(createdAt).toEpochMilli(),
-    updatedAt = Instant.parse(updatedAt).toEpochMilli(),
+    dueAt = dueAt?.toEpochMillis(),
+    createdAt = createdAt.toEpochMillis(),
+    updatedAt = updatedAt.toEpochMillis(),
     source = CardSource.entries.firstOrNull { it.name == source } ?: CardSource.MANUAL,
     syncStatus = SyncStatus.SYNCED,
     isDeleted = isDeleted,
+    priority = TodoPriority.entries.firstOrNull { it.name == priority } ?: TodoPriority.MEDIUM,
 )
 
 fun Card.toDto(userId: String): CardDto = CardDto(
@@ -41,4 +44,12 @@ fun Card.toDto(userId: String): CardDto = CardDto(
     updatedAt = Instant.ofEpochMilli(updatedAt).toString(),
     source = source.name,
     isDeleted = isDeleted,
+    priority = priority.name,
 )
+
+/**
+ * Postgres timestamptz serializes as `2027-01-01T10:15:30.123456+00:00` (offset), not just `Z`.
+ * OffsetDateTime parses both forms, unlike Instant.parse.
+ */
+private fun String.toEpochMillis(): Long =
+    OffsetDateTime.parse(this).toInstant().toEpochMilli()

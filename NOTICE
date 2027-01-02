@@ -1,0 +1,11 @@
+Sankalpa
+Copyright 2026 Samrat Parajuli
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file in the project root for the full license text.
+
+Sankalpa is an independent Android application. It uses third-party open-source
+libraries (including AndroidX, Kotlin, Hilt, Room, WorkManager, Supabase-kt,
+Ktor, and kotlinx.serialization), each of which is distributed under its own
+license. See the dependency declarations in gradle/libs.versions.toml and the
+generated dependency reports for their respective notices and licenses.

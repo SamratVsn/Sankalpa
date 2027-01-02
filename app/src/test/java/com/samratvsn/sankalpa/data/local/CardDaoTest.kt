@@ -101,6 +101,24 @@ class CardDaoTest {
     }
 
     @Test
+    fun `toggleCompleted flips atomically and clears completedAt when reopening`() = runBlocking {
+        dao.upsert(card("a", 100))
+        dao.toggleCompleted("a", now = 500L)
+        val completed = dao.getById("a")!!
+        assertTrue(completed.isCompleted)
+        assertEquals(500L, completed.completedAt)
+        assertEquals(500L, completed.updatedAt)
+        assertEquals("PENDING", completed.syncStatus)
+
+        dao.toggleCompleted("a", now = 700L)
+        val reopened = dao.getById("a")!!
+        assertEquals(false, reopened.isCompleted)
+        assertNull(reopened.completedAt)
+        assertEquals(700L, reopened.updatedAt)
+        assertEquals("PENDING", reopened.syncStatus)
+    }
+
+    @Test
     fun `soft delete marks pending delete and hides row`() = runBlocking {
         dao.upsert(card("a", 100))
         dao.softDelete("a", now = 400L, markPending = true)
@@ -108,6 +126,21 @@ class CardDaoTest {
         val deleted = dao.getById("a")!!
         assertTrue(deleted.isDeleted)
         assertEquals("PENDING_DELETE", deleted.syncStatus)
+    }
+
+    @Test
+    fun `upsert persists an intention text edit without changing its identity`() = runBlocking {
+        val original = card("a", 100)
+        dao.upsert(original)
+        dao.upsert(original.copy(body = "Go home early", updatedAt = 700L, syncStatus = "PENDING"))
+        val stored = dao.getById("a")!!
+        assertEquals("Go home early", stored.body)
+        assertEquals("a", stored.id)
+        assertEquals(100L, stored.createdAt)
+        assertEquals("INTENTION", stored.kind)
+        assertEquals("DO", stored.bucket)
+        assertEquals(700L, stored.updatedAt)
+        assertEquals("PENDING", stored.syncStatus)
     }
 
     @Test

@@ -113,6 +113,23 @@ class DefaultCardRepositoryTest {
         assertEquals(emptyList<Card>(), repository.observeActiveCards().first())
     }
 
+    @Test
+    fun `toggleCompleted flips the stored row without needing a snapshot`() = runBlocking {
+        repository.upsert(card("a", 100))
+        repository.toggleCompleted("a")
+        val completed = repository.getById("a")!!
+        assertEquals(true, completed.isCompleted)
+        assertEquals(FAKE_NOW, completed.completedAt)
+        assertEquals(FAKE_NOW, completed.updatedAt)
+        assertEquals(SyncStatus.PENDING, completed.syncStatus)
+
+        repository.toggleCompleted("a")
+        val reopened = repository.getById("a")!!
+        assertEquals(false, reopened.isCompleted)
+        assertEquals(null, reopened.completedAt)
+        assertEquals(FAKE_NOW, reopened.updatedAt)
+    }
+
     private companion object {
         const val FAKE_NOW = 1_000L
     }

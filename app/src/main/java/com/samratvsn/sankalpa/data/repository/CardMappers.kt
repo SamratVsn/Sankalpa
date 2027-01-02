@@ -6,6 +6,7 @@ import com.samratvsn.sankalpa.domain.model.CardKind
 import com.samratvsn.sankalpa.domain.model.CardSource
 import com.samratvsn.sankalpa.domain.model.IntentionBucket
 import com.samratvsn.sankalpa.domain.model.SyncStatus
+import com.samratvsn.sankalpa.domain.model.TodoPriority
 import com.samratvsn.sankalpa.domain.model.yearOf
 
 internal fun CardEntity.toDomain(): Card = Card(
@@ -24,6 +25,7 @@ internal fun CardEntity.toDomain(): Card = Card(
     source = CardSource.entries.firstOrNull { it.name == source } ?: CardSource.MANUAL,
     syncStatus = SyncStatus.entries.firstOrNull { it.name == syncStatus } ?: SyncStatus.PENDING,
     isDeleted = isDeleted,
+    priority = TodoPriority.entries.firstOrNull { it.name == priority } ?: TodoPriority.MEDIUM,
 )
 
 internal fun Card.toEntity(): CardEntity = CardEntity(
@@ -44,4 +46,5 @@ internal fun Card.toEntity(): CardEntity = CardEntity(
     syncStatus = syncStatus.name,
     isDeleted = isDeleted,
     syncedAt = if (syncStatus == SyncStatus.SYNCED) updatedAt else null,
+    priority = priority.name,
 )

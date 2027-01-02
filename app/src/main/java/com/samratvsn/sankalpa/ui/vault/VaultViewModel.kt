@@ -161,9 +161,15 @@ class VaultViewModel @Inject constructor(
 
     fun deleteItem(id: String) {
         viewModelScope.launch {
-            vaultRepository.deleteItem(id)
-            val items = loadItems()
-            _uiState.update { it.copy(items = items) }
+            when (vaultRepository.deleteItem(id)) {
+                is CryptoResult.Success -> {
+                    val items = loadItems()
+                    _uiState.update { it.copy(items = items, error = null) }
+                }
+                is CryptoResult.Failure -> _uiState.update {
+                    it.copy(error = VaultError.GENERIC)
+                }
+            }
         }
     }
 

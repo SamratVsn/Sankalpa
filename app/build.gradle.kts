@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,24 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
 }
+
+// Supabase credentials are injected from local.properties (gitignored) or environment variables.
+// The anon key is a public client key; the service-role key must never be placed in the app.
+val localProps = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
+fun configValue(key: String): String =
+    (localProps.getProperty(key) ?: System.getenv(key.replace('.', '_').uppercase()) ?: "").trim()
+
+fun buildConfigString(value: String): String =
+    "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
+val supabaseUrl = configValue("sankalpa.supabase.url")
+val supabaseAnonKey = configValue("sankalpa.supabase.anonKey")
+val syncExplicitlyDisabled = localProps.getProperty("sankalpa.sync.enabled")?.toBooleanStrictOrNull() == false
+val syncEnabled = supabaseUrl.isNotBlank() && supabaseAnonKey.isNotBlank() && !syncExplicitlyDisabled
 
 android {
     namespace = "com.samratvsn.sankalpa"
@@ -20,7 +40,10 @@ android {
         versionName = "1.0.0-beta"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("boolean", "SYNC_ENABLED", "false")
+        buildConfigField("String", "SUPABASE_URL", buildConfigString(supabaseUrl))
+        buildConfigField("String", "SUPABASE_ANON_KEY", buildConfigString(supabaseAnonKey))
+        // Enabled only when both URL and anon key are configured (and not explicitly turned off).
+        buildConfigField("boolean", "SYNC_ENABLED", syncEnabled.toString())
     }
 
     buildTypes {
@@ -76,6 +99,11 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.kotlinx.serialization.json)
+
+    implementation(platform(libs.ktor.bom))
+    implementation(libs.supabase.auth)
+    implementation(libs.supabase.postgrest)
+    implementation(libs.ktor.client.okhttp)
 
     coreLibraryDesugaring(libs.desugar.jdk.libs)
 

@@ -12,8 +12,10 @@ interface CardRepository {
     suspend fun getById(id: String): Card?
     suspend fun upsert(card: Card)
 
-    /** Toggles completion and bumps updatedAt/syncStatus in one write. */
     suspend fun setCompleted(id: String, completed: Boolean)
+
+    /** Atomically flips completion and bumps updatedAt/syncStatus in one write. */
+    suspend fun toggleCompleted(id: String)
     suspend fun softDelete(id: String)
     suspend fun pendingForSync(limit: Int): List<Card>
 

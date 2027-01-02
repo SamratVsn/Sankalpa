@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- Used only for opt-in Card sync via Supabase when credentials are configured at build time. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Optional daily nudge notification (Android 13+); requested only when the user turns it on. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <application
         android:name=".SankalpaApp"
         android:allowBackup="true"

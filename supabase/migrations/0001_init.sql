@@ -37,7 +37,8 @@ create table public.cards (
     created_at timestamptz not null,
     updated_at timestamptz not null,
     source text not null default 'MANUAL' check (source in ('MANUAL','IMPORTED','AI','MCP')),
-    is_deleted boolean not null default false
+    is_deleted boolean not null default false,
+    priority text not null default 'MEDIUM' check (priority in ('LOW','MEDIUM','HIGH'))
 );
 create index cards_user_updated_idx on public.cards (user_id, updated_at);
 alter table public.cards enable row level security;

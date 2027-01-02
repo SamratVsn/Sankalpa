@@ -36,17 +36,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.samratvsn.sankalpa.R
 import com.samratvsn.sankalpa.domain.model.Card
 import com.samratvsn.sankalpa.domain.usecase.CaptureCardUseCase
-import com.samratvsn.sankalpa.ui.components.CardRow
+import com.samratvsn.sankalpa.ui.components.NowTaskRow
 import com.samratvsn.sankalpa.ui.share.ShareCardDialog
 import com.samratvsn.sankalpa.ui.share.ShareTarget
 import java.time.LocalDate
@@ -57,17 +55,19 @@ import java.util.Locale
 fun NowScreen(viewModel: NowViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val cardDeletedMessage = stringResource(R.string.card_deleted)
+    val undoLabel = stringResource(R.string.undo)
     var expandedId by rememberSaveable { mutableStateOf<String?>(null) }
-    var shareCard by remember { mutableStateOf<Card?>(null) }
+    var shareCardId by rememberSaveable { mutableStateOf<String?>(null) }
+    val shareCard = shareCardId?.let { id -> uiState.cards.firstOrNull { it.id == id } }
 
     LaunchedEffect(Unit) {
         viewModel.events.collect { event ->
             when (event) {
                 is NowEvent.Deleted -> {
                     val result = snackbarHostState.showSnackbar(
-                        message = context.getString(R.string.card_deleted),
-                        actionLabel = context.getString(R.string.undo),
+                        message = cardDeletedMessage,
+                        actionLabel = undoLabel,
                     )
                     if (result == SnackbarResult.ActionPerformed) viewModel.restore(event.card)
                 }
@@ -75,76 +75,75 @@ fun NowScreen(viewModel: NowViewModel = hiltViewModel()) {
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
+    ) {
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .imePadding(),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp),
         ) {
-            Column(
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            Text(
+                text = LocalDate.now().format(
+                    remember { DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()) },
+                ),
+                style = MaterialTheme.typography.headlineMedium,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                text = stringResource(R.string.now_subtitle),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        if (uiState.isLoaded && uiState.cards.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 12.dp),
             ) {
                 Text(
-                    text = LocalDate.now().format(
-                        remember { DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.getDefault()) },
-                    ),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onBackground,
-                )
-                Text(
-                    text = stringResource(R.string.now_subtitle),
+                    text = stringResource(R.string.now_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            if (uiState.isLoaded && uiState.cards.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = stringResource(R.string.now_empty),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textAlign = TextAlign.Center,
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(uiState.cards, key = { it.id }) { card ->
+                    NowTaskRow(
+                        card = card,
+                        expanded = expandedId == card.id,
+                        onToggleExpand = {
+                            expandedId = if (expandedId == card.id) null else card.id
+                        },
+                        onToggleComplete = { viewModel.toggleComplete(card) },
+                        onUpdateText = { text -> viewModel.updateTask(card, text) },
+                        onShare = { shareCardId = card.id },
+                        onDelete = { viewModel.delete(card) },
                     )
                 }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(uiState.cards, key = { it.id }) { card ->
-                        CardRow(
-                            card = card,
-                            expanded = expandedId == card.id,
-                            onClick = { expandedId = if (expandedId == card.id) null else card.id },
-                            onShare = { shareCard = card },
-                            onDelete = { viewModel.delete(card) },
-                        )
-                    }
-                }
             }
-            CaptureBar(onCapture = viewModel::capture)
         }
+        // Snackbar sits above the capture bar so undo actions never cover the input.
         SnackbarHost(
             hostState = snackbarHostState,
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp),
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
+        CaptureBar(onCapture = viewModel::capture)
     }
 
     shareCard?.let { card ->
         ShareCardDialog(
             target = ShareTarget.CardShare(card),
-            onDismiss = { shareCard = null },
+            onDismiss = { shareCardId = null },
         )
     }
 }

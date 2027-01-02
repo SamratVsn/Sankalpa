@@ -7,6 +7,7 @@ import com.samratvsn.sankalpa.domain.model.IdProvider
 import com.samratvsn.sankalpa.domain.model.IntentionBucket
 import com.samratvsn.sankalpa.domain.model.SyncStatus
 import com.samratvsn.sankalpa.domain.model.TimeProvider
+import com.samratvsn.sankalpa.domain.model.TodoPriority
 import com.samratvsn.sankalpa.domain.repository.CardRepository
 import javax.inject.Inject
 
@@ -24,17 +25,21 @@ class CreateStructuredCardUseCase @Inject constructor(
         peopleMet: List<String> = emptyList(),
         tags: List<String> = emptyList(),
         dueAt: Long? = null,
+        priority: TodoPriority = TodoPriority.MEDIUM,
     ): Card? {
         val cleanTitle = title.trim()
         val cleanBody = body.trim()
         if (kind == CardKind.INTENTION) return null
-        if (cleanTitle.isEmpty() || cleanTitle.length > MAX_TITLE_LENGTH) return null
-        if (cleanBody.isEmpty() || cleanBody.length > MAX_BODY_LENGTH) return null
+        val titleRequired = kind == CardKind.TASK
+        if ((titleRequired && cleanTitle.isEmpty()) || cleanTitle.length > MAX_TITLE_LENGTH) return null
+        if (cleanBody.length > MAX_BODY_LENGTH) return null
+        if (kind != CardKind.TASK && cleanBody.isEmpty()) return null
+        val storedBody = cleanBody.ifEmpty { cleanTitle }
         val now = timeProvider.nowMillis()
         val card = Card(
             id = idProvider.newId(),
-            title = cleanTitle,
-            body = cleanBody,
+            title = cleanTitle.ifEmpty { null },
+            body = storedBody,
             kind = kind,
             bucket = bucket,
             isCompleted = false,
@@ -47,6 +52,7 @@ class CreateStructuredCardUseCase @Inject constructor(
             source = CardSource.MANUAL,
             syncStatus = SyncStatus.PENDING,
             isDeleted = false,
+            priority = if (kind == CardKind.TASK) priority else TodoPriority.MEDIUM,
         )
         cardRepository.upsert(card)
         return card

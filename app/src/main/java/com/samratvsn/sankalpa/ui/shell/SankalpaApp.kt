@@ -1,6 +1,7 @@
 package com.samratvsn.sankalpa.ui.shell
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -13,6 +14,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ScaffoldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,18 +40,23 @@ enum class SankalpaTab(val labelRes: Int, val icon: ImageVector) {
 @Composable
 fun SankalpaApp() {
     var selectedTab by rememberSaveable { mutableStateOf(SankalpaTab.NOW) }
+    var cardsEditorOpen by rememberSaveable { mutableStateOf(false) }
+    val editorFullScreen = selectedTab == SankalpaTab.CARDS && cardsEditorOpen
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
+        contentWindowInsets = if (editorFullScreen) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                SankalpaTab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = selectedTab == tab,
-                        onClick = { selectedTab = tab },
-                        icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
-                        label = { Text(stringResource(tab.labelRes)) },
-                    )
+            if (!editorFullScreen) {
+                NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                    SankalpaTab.entries.forEach { tab ->
+                        NavigationBarItem(
+                            selected = selectedTab == tab,
+                            onClick = { selectedTab = tab },
+                            icon = { Icon(tab.icon, contentDescription = stringResource(tab.labelRes)) },
+                            label = { Text(stringResource(tab.labelRes)) },
+                        )
+                    }
                 }
             }
         },
@@ -61,7 +68,9 @@ fun SankalpaApp() {
         ) {
             when (selectedTab) {
                 SankalpaTab.NOW -> NowScreen()
-                SankalpaTab.CARDS -> CardsScreen()
+                SankalpaTab.CARDS -> CardsScreen(
+                    onEditorActiveChanged = { cardsEditorOpen = it },
+                )
                 SankalpaTab.PROGRESS -> ProgressScreen()
                 SankalpaTab.SETTINGS -> SettingsScreen()
             }

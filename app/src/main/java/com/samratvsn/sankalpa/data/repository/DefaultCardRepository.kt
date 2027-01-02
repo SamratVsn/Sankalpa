@@ -48,6 +48,10 @@ class DefaultCardRepository @Inject constructor(
         )
     }
 
+    override suspend fun toggleCompleted(id: String) {
+        cardDao.toggleCompleted(id = id, now = timeProvider.nowMillis())
+    }
+
     override suspend fun softDelete(id: String) {
         cardDao.softDelete(id = id, now = timeProvider.nowMillis(), markPending = true)
     }
